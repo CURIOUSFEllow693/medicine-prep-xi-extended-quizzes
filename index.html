@@ -238,10 +238,10 @@ const D2_TIER_META = {
   p3_maintenance: { label: 'P3 Maintenance', cls: 'd2-p3', order: 3 },
 };
 const D2_MODE_LABEL = {
-  timed_test:    'Timed Test',
-  active_recall: 'Active Recall',
-  quick_review:  'Quick Review',
-  concept_build: 'Concept Build',
+  active_recall_mcqs:   'Active Recall MCQs',
+  comparison_table:     'Comparison Table',
+  flowchart_drill:      'Flowchart Drill',
+  quick_flashcard_skim: 'Quick Flashcard Skim',
 };
 
 function makeD2Badge(d2) {
@@ -540,7 +540,7 @@ function renderAll() {
         reason.textContent = ch.d2.reason_summary || '';
         const metrics = document.createElement('span');
         metrics.className = 'd2-metrics';
-        metrics.textContent = `Exam ${Math.round(ch.d2.exam_importance * 100)}% · Diff ${Math.round(ch.d2.conceptual_difficulty * 100)}% · Urgency ${Math.round(ch.d2.revision_urgency * 100)}% · Gap ${Math.round(ch.d2.knowledge_gap * 100)}%`;
+        metrics.textContent = `Exam ${Number(ch.d2.exam_importance).toFixed(2)}/3 · Diff ${Number(ch.d2.conceptual_difficulty).toFixed(2)}/3 · Urgency ${Math.round(ch.d2.revision_urgency * 100)}% · Gap ${Math.round(ch.d2.knowledge_gap * 100)}%`;
         d2Box.append(reason, metrics);
         body.appendChild(d2Box);
       }
