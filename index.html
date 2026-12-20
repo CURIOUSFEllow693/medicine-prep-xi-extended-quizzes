@@ -186,6 +186,8 @@ main{max-width:1160px;margin:auto;padding:10px 18px 48px}
 const DATA = JSON.parse(document.getElementById('index-data').textContent);
 const TRACK_KEY = 'medicine-open-tracker-v1';
 const THEME_KEY = 'medicine-open-theme-v1';
+const ADAPTIVE_KEY = 'medicine-d2-adaptive-v1';
+const MIN_ADAPTIVE_ATTEMPTS = 3;
 
 const PRESETS = {
   contrast: { op0: 45, c1: '#1d4ed8', a1: 22, c2: '#6d28d9', a2: 45, c3a: '#0f766e', c3b: '#1d4ed8', a3: 78 },
@@ -217,6 +219,51 @@ function loadTheme() {
   } catch (e) { return Object.assign({}, PRESETS.contrast); }
 }
 function saveTheme(th) { try { localStorage.setItem(THEME_KEY, JSON.stringify(th)); } catch (e) {} }
+function loadAdaptive() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ADAPTIVE_KEY) || '{}') || {};
+    return { banks: raw.banks || {} };
+  } catch (e) { return { banks: {} }; }
+}
+function chapterAdaptiveStats(chKey) {
+  if (!chKey) return { done: 0, correct: 0, flagged: 0 };
+  const a = loadAdaptive();
+  let done = 0, correct = 0, flagged = 0;
+  for (const bank of Object.values(a.banks || {})) {
+    const rec = bank && bank.chapters ? bank.chapters[chKey] : null;
+    if (!rec) continue;
+    done += Number(rec.done || 0);
+    correct += Number(rec.correct || 0);
+    flagged += Number(rec.flagged || 0);
+  }
+  return { done, correct, flagged };
+}
+function effectiveD2(ch) {
+  if (!ch || !ch.d2) return null;
+  const baseTier = ch.d2.priority_tier || 'p2_standard';
+  const baseRank = Number(ch.d2.rank_score || 0);
+  const st = chapterAdaptiveStats(ch.key);
+  if (st.done <= 0 && st.flagged <= 0) {
+    return { tier: baseTier, rank: baseRank, done: 0, correct: 0, flagged: 0, accPct: null, adaptive: false };
+  }
+  const accPct = st.done > 0 ? Math.round((st.correct / st.done) * 1000) / 10 : null;
+  let score = baseRank * 0.6;
+  if (accPct !== null) {
+    score += (100 - accPct) * 0.65 + Math.min(10, st.done * 1.5);
+  } else {
+    score += 12;
+  }
+  score += st.flagged * 3.0;
+  score = Math.round(Math.max(0, score) * 100) / 100;
+  let tier = baseTier;
+  if (st.done >= MIN_ADAPTIVE_ATTEMPTS && accPct !== null) {
+    if (accPct < 40) tier = 'p0_urgent';
+    else if (accPct < 60) tier = 'p1_high';
+    else if (accPct < 80) tier = 'p2_standard';
+    else tier = 'p3_maintenance';
+  }
+  return { tier, rank: score, done: st.done, correct: st.correct, flagged: st.flagged, accPct, adaptive: st.done >= MIN_ADAPTIVE_ATTEMPTS };
+}
 
 function hexToRgba(hex, alphaPct) {
   const h = hex.replace('#', '');
@@ -244,11 +291,14 @@ const D2_MODE_LABEL = {
   quick_flashcard_skim: 'Quick Flashcard Skim',
 };
 
-function makeD2Badge(d2) {
-  const m = D2_TIER_META[d2.priority_tier] || D2_TIER_META.p2_standard;
+function makeD2Badge(ch) {
+  const eff = effectiveD2(ch);
+  const m = D2_TIER_META[eff.tier] || D2_TIER_META.p2_standard;
   const span = document.createElement('span');
   span.className = 'd2-badge ' + m.cls;
-  span.textContent = `${m.label} · ${Number(d2.rank_score || 0).toFixed(1)}`;
+  const accTxt = eff.accPct !== null ? ` · ${Math.round(eff.accPct)}% (${eff.correct}/${eff.done})` : '';
+  span.textContent = `${m.label} · ${eff.rank.toFixed(1)}${accTxt}`;
+  span.title = (ch.d2.reason_summary || '') + (eff.adaptive ? ' [Live Adaptive Tier]' : '');
   return span;
 }
 
@@ -299,9 +349,18 @@ function renderD2Panel() {
   panel.classList.remove('hidden');
 
   const d2F = document.getElementById('d2-filter').value;
-  const counts = meta.tier_counts || {};
+  const counts = { p0_urgent: 0, p1_high: 0, p2_standard: 0, p3_maintenance: 0 };
+  let assessedChapters = 0;
+  for (const s of DATA.systems) {
+    for (const ch of s.chapters) {
+      if (!ch.d2) continue;
+      const eff = effectiveD2(ch);
+      counts[eff.tier] = (counts[eff.tier] || 0) + 1;
+      if (eff.done > 0) assessedChapters++;
+    }
+  }
   const metaSpan = document.getElementById('d2-summary-meta');
-  metaSpan.textContent = `${meta.scored_chapters || 0} chapters scored · ${meta.model || 'gemini-decision-2'} (0 output tokens)`;
+  metaSpan.textContent = `${meta.scored_chapters || 0} chapters (${assessedChapters} with live quiz accuracy) · ${meta.model || 'gemini-decision-2'}`;
 
   const bar = document.getElementById('d2-tier-bar');
   bar.replaceChildren();
@@ -331,15 +390,16 @@ function renderD2Panel() {
     if (activeSys && s.title !== activeSys) continue;
     for (const ch of s.chapters) {
       if (!ch.d2) continue;
-      if (d2F && ch.d2.priority_tier !== d2F) continue;
+      const eff = effectiveD2(ch);
+      if (d2F && eff.tier !== d2F) continue;
       const st = chapterOpenStats(ch);
       if (st.tot === 0) continue;
       const unopRatio = st.unop / st.tot;
-      const nextScore = Number(ch.d2.rank_score || 0) + (st.unop > 0 ? 40 * unopRatio : -60);
-      candidates.push({ sysTitle: s.title, ch, st, nextScore });
+      const nextScore = eff.rank + (st.unop > 0 ? 40 * unopRatio : -60);
+      candidates.push({ sysTitle: s.title, ch, eff, st, nextScore });
     }
   }
-  candidates.sort((a, b) => b.nextScore - a.nextScore || Number(b.ch.d2.rank_score) - Number(a.ch.d2.rank_score));
+  candidates.sort((a, b) => b.nextScore - a.nextScore || b.eff.rank - a.eff.rank);
 
   queue.replaceChildren();
   const top = candidates.slice(0, 6);
@@ -351,7 +411,7 @@ function renderD2Panel() {
     return;
   }
   for (const item of top) {
-    const { sysTitle, ch, st } = item;
+    const { sysTitle, ch, eff, st } = item;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'd2-card';
@@ -362,13 +422,14 @@ function renderD2Panel() {
     const titleEl = document.createElement('span');
     titleEl.className = 'd2-card-title';
     titleEl.textContent = ch.title;
-    topRow.append(titleEl, makeD2Badge(ch.d2));
+    topRow.append(titleEl, makeD2Badge(ch));
 
     const metaRow = document.createElement('div');
     metaRow.className = 'd2-card-meta';
     const sysEl = document.createElement('span'); sysEl.textContent = sysTitle;
     const opEl = document.createElement('span');
-    opEl.textContent = st.unop > 0 ? `${st.unop}/${st.tot} unopened` : `All ${st.tot} opened`;
+    const accInfo = eff.done > 0 ? ` · ${eff.correct}/${eff.done} MCQs (${Math.round(eff.accPct)}%)` : '';
+    opEl.textContent = (st.unop > 0 ? `${st.unop}/${st.tot} unopened` : `All ${st.tot} opened`) + accInfo;
     metaRow.append(sysEl, makeD2ModePill(ch.d2), opEl);
 
     const reasonEl = document.createElement('div');
@@ -470,7 +531,8 @@ function renderAll() {
     const chapRecords = [];
 
     for (const ch of s.chapters) {
-      if (d2F && (!ch.d2 || ch.d2.priority_tier !== d2F)) continue;
+      const eff = ch.d2 ? effectiveD2(ch) : null;
+      if (d2F && (!eff || eff.tier !== d2F)) continue;
       const chMatch = !q || ch.title.toLowerCase().includes(q) || s.title.toLowerCase().includes(q);
       const grpNodes = [];
       let chTotal = 0, chOpened = 0;
@@ -499,10 +561,14 @@ function renderAll() {
     }
 
     if (sortMode === 'd2_rank') {
-      chapRecords.sort((a, b) => Number((b.ch.d2 && b.ch.d2.rank_score) || -1) - Number((a.ch.d2 && a.ch.d2.rank_score) || -1));
+      chapRecords.sort((a, b) => {
+        const ra = a.ch.d2 ? effectiveD2(a.ch).rank : -1;
+        const rb = b.ch.d2 ? effectiveD2(b.ch).rank : -1;
+        return rb - ra;
+      });
     } else if (sortMode === 'next_study') {
       const scoreFn = (rec) => {
-        const base = Number((rec.ch.d2 && rec.ch.d2.rank_score) || 0);
+        const base = rec.ch.d2 ? effectiveD2(rec.ch).rank : 0;
         const unop = rec.chTotal - rec.chOpened;
         return base + (unop > 0 && rec.chTotal > 0 ? 40 * (unop / rec.chTotal) : -60);
       };
@@ -521,11 +587,13 @@ function renderAll() {
       const left = document.createElement('span'); left.className = 'chap-left';
       const ct = document.createElement('span'); ct.className = 'chap-title'; ct.textContent = ch.title;
       left.appendChild(ct);
-      if (ch.d2) left.appendChild(makeD2Badge(ch.d2));
+      if (ch.d2) left.appendChild(makeD2Badge(ch));
 
       const right = document.createElement('span'); right.className = 'chap-right';
       if (ch.d2) right.appendChild(makeD2ModePill(ch.d2));
-      const cs = document.createElement('span'); cs.className = 'chap-stats'; cs.textContent = `${chOpened}/${chTotal} opened`;
+      const effCh = ch.d2 ? effectiveD2(ch) : null;
+      const cs = document.createElement('span'); cs.className = 'chap-stats';
+      cs.textContent = `${chOpened}/${chTotal} opened` + (effCh && effCh.done > 0 ? ` · ${effCh.correct}/${effCh.done} solved` : '');
       right.appendChild(cs);
       sum.append(left, right);
       det.appendChild(sum);
@@ -659,7 +727,7 @@ document.getElementById('toggle-d2-queue').addEventListener('click', () => {
 });
 
 document.getElementById('btn-export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ tracker, theme }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ tracker, theme, adaptive: loadAdaptive() }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'medicine-open-tracker-backup.json';
@@ -673,6 +741,7 @@ document.getElementById('file-import').addEventListener('change', async (e) => {
     const parsed = JSON.parse(await f.text());
     if (parsed.tracker) { tracker = parsed.tracker; saveTracker(tracker); }
     if (parsed.theme) { theme = Object.assign({}, PRESETS.contrast, parsed.theme); saveTheme(theme); syncCustomizerInputs(); }
+    if (parsed.adaptive) { try { localStorage.setItem(ADAPTIVE_KEY, JSON.stringify(parsed.adaptive)); } catch (e2) {} }
     renderAll();
   } catch (err) { alert('Invalid backup JSON'); }
 });
@@ -683,9 +752,9 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   renderAll();
 });
 
-// Live update whenever a quiz tab or Goodnotes->Edge link increments localStorage!
+// Live update whenever a quiz tab or Goodnotes->Edge link updates open counts or quiz mastery!
 window.addEventListener('storage', (e) => {
-  if (e.key === TRACK_KEY || e.key === THEME_KEY) {
+  if (e.key === TRACK_KEY || e.key === THEME_KEY || e.key === ADAPTIVE_KEY) {
     if (e.key === THEME_KEY) { theme = loadTheme(); syncCustomizerInputs(); }
     renderAll();
   }
