@@ -190,7 +190,10 @@ main{max-width:1160px;margin:auto;padding:10px 18px 48px}
         <h2>Gemini Decision 2 — Priority Triage &amp; Recommended Next Study</h2>
         <span id="d2-summary-meta" class="d2-sub"></span>
       </div>
-      <button id="toggle-d2-queue" class="btn" type="button">Hide recommendations</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="toggle-urgent-auto" class="btn" type="button">Auto pop-up: ON</button>
+        <button id="toggle-d2-queue" class="btn" type="button">Hide recommendations</button>
+      </div>
     </div>
     <div id="d2-tier-bar" class="d2-tiers"></div>
     <div id="d2-queue" class="d2-grid"></div>
@@ -209,8 +212,11 @@ main{max-width:1160px;margin:auto;padding:10px 18px 48px}
     </div>
     <div id="urgent-list" class="urgent-list"></div>
     <div class="urgent-foot">
-      <button id="urgent-snooze" class="btn" type="button">Snooze today</button>
-      <span style="font-size:.75rem;color:#71717a">Re-opens tomorrow or anytime via 🔴 Urgent Drill button</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="urgent-snooze" class="btn" type="button">Snooze today</button>
+        <button id="urgent-auto-toggle" class="btn" type="button">Auto pop-up: ON</button>
+      </div>
+      <span style="font-size:.75rem;color:#71717a">Reopen anytime via 🔴 Urgent Drill button</span>
     </div>
   </div>
 </div>
@@ -222,6 +228,7 @@ const TRACK_KEY = 'medicine-open-tracker-v1';
 const THEME_KEY = 'medicine-open-theme-v1';
 const ADAPTIVE_KEY = 'medicine-d2-adaptive-v1';
 const URGENT_DISMISS_KEY = 'medicine-urgent-popup-dismissed-v1';
+const URGENT_AUTO_KEY = 'medicine-urgent-popup-enabled-v1';
 const MIN_ADAPTIVE_ATTEMPTS = 3;
 
 const PRESETS = {
@@ -909,20 +916,48 @@ function openUrgentModal() {
   backdrop.classList.remove('hidden');
 }
 
+function isUrgentAutoEnabled() {
+  try { return localStorage.getItem(URGENT_AUTO_KEY) !== '0'; } catch (e) { return true; }
+}
+function setUrgentAutoEnabled(on) {
+  try { localStorage.setItem(URGENT_AUTO_KEY, on ? '1' : '0'); } catch (e) {}
+  syncUrgentAutoButtons();
+}
+function syncUrgentAutoButtons() {
+  const on = isUrgentAutoEnabled();
+  const label = on ? 'Auto pop-up: ON' : 'Auto pop-up: OFF';
+  ['toggle-urgent-auto', 'urgent-auto-toggle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = label;
+    el.classList.toggle('active', on);
+  });
+}
+
 function initUrgentPopup() {
   const fab = document.getElementById('urgent-fab');
   const backdrop = document.getElementById('urgent-backdrop');
   const closeBtn = document.getElementById('urgent-close');
   const snoozeBtn = document.getElementById('urgent-snooze');
+  const hdrToggle = document.getElementById('toggle-urgent-auto');
+  const modalToggle = document.getElementById('urgent-auto-toggle');
   const meta = DATA.decision2_meta || {};
   if (!meta.enabled || !fab || !backdrop) return;
   fab.classList.remove('hidden');
+  syncUrgentAutoButtons();
   fab.addEventListener('click', openUrgentModal);
   closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
   snoozeBtn.addEventListener('click', () => {
     try { localStorage.setItem(URGENT_DISMISS_KEY, todayStrLocal()); } catch (e) {}
     backdrop.classList.add('hidden');
   });
+  const flipAuto = () => {
+    const next = !isUrgentAutoEnabled();
+    setUrgentAutoEnabled(next);
+    if (!next) backdrop.classList.add('hidden');
+  };
+  if (hdrToggle) hdrToggle.addEventListener('click', flipAuto);
+  if (modalToggle) modalToggle.addEventListener('click', flipAuto);
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) backdrop.classList.add('hidden');
   });
@@ -930,7 +965,7 @@ function initUrgentPopup() {
     if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) backdrop.classList.add('hidden');
   });
   try {
-    if (localStorage.getItem(URGENT_DISMISS_KEY) !== todayStrLocal()) {
+    if (isUrgentAutoEnabled() && localStorage.getItem(URGENT_DISMISS_KEY) !== todayStrLocal()) {
       openUrgentModal();
     }
   } catch (e) {}
