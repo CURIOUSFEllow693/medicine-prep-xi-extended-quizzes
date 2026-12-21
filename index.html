@@ -73,10 +73,10 @@ main{max-width:1160px;margin:auto;padding:10px 18px 48px}
 .d2-card-meta{font-size:.75rem;color:#94a3b8;display:flex;flex-wrap:wrap;gap:8px}
 .d2-card-reason{font-size:.76rem;color:#cbd5e1;line-height:1.35}
 .d2-badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
-.d2-p0{background:rgba(153,27,27,.45);border-color:#ef4444;color:#fecaca}
-.d2-p1{background:rgba(146,64,14,.42);border-color:#f59e0b;color:#fde68a}
-.d2-p2{background:rgba(30,58,138,.42);border-color:#3b82f6;color:#bfdbfe}
-.d2-p3{background:rgba(39,39,42,.65);border-color:#52525b;color:#d4d4d8}
+.d2-p0{background:rgba(153,27,27,.48);border-color:#ef4444;color:#fecaca}
+.d2-p1{background:rgba(154,52,18,.48);border-color:#f97316;color:#fed7aa}
+.d2-p2{background:rgba(161,98,7,.42);border-color:#eab308;color:#fef08a}
+.d2-p3{background:rgba(20,83,45,.52);border-color:#22c55e;color:#bbf7d0}
 .d2-mode{font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:6px;background:#111827;border:1px solid #334155;color:#cbd5e1;white-space:nowrap}
 .chap-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .chap-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
@@ -121,16 +121,16 @@ main{max-width:1160px;margin:auto;padding:10px 18px 48px}
         <option value="any">Opened ≥1×</option>
       </select>
       <select id="d2-filter">
-        <option value="">All Decision 2 tiers</option>
-        <option value="p0_urgent">P0 Urgent</option>
-        <option value="p1_high">P1 High</option>
-        <option value="p2_standard">P2 Standard</option>
-        <option value="p3_maintenance">P3 Maintenance</option>
+        <option value="">All grades</option>
+        <option value="p0_urgent">🔴 Grade 1 · Re-drill / Urgent</option>
+        <option value="p1_high">🟠 Grade 2 · Weak / Priority</option>
+        <option value="p2_standard">🟡 Grade 3 · Revise Soon</option>
+        <option value="p3_maintenance">🟢 Grade 4 · Mastered</option>
       </select>
       <select id="sort-mode">
         <option value="order">Sort: Chapter order</option>
-        <option value="d2_rank">Sort: Decision 2 Rank</option>
-        <option value="next_study">Sort: Urgent + Unopened</option>
+        <option value="d2_rank">Sort: Grade priority</option>
+        <option value="next_study">Sort: Study next (Urgent + Unopened)</option>
       </select>
       <button id="toggle-custom" class="btn" type="button">Customize colors &amp; transparency</button>
       <button id="toggle-expand" class="btn" type="button">Expand all</button>
@@ -279,10 +279,10 @@ let allExpanded = false;
 let d2QueueCollapsed = false;
 
 const D2_TIER_META = {
-  p0_urgent:      { label: 'P0 Urgent',      cls: 'd2-p0', order: 0 },
-  p1_high:        { label: 'P1 High',        cls: 'd2-p1', order: 1 },
-  p2_standard:    { label: 'P2 Standard',    cls: 'd2-p2', order: 2 },
-  p3_maintenance: { label: 'P3 Maintenance', cls: 'd2-p3', order: 3 },
+  p0_urgent:      { label: 'Grade 1', dot: '🔴', cls: 'd2-p0', order: 0 },
+  p1_high:        { label: 'Grade 2', dot: '🟠', cls: 'd2-p1', order: 1 },
+  p2_standard:    { label: 'Grade 3', dot: '🟡', cls: 'd2-p2', order: 2 },
+  p3_maintenance: { label: 'Grade 4', dot: '🟢', cls: 'd2-p3', order: 3 },
 };
 const D2_MODE_LABEL = {
   active_recall_mcqs:   'Active Recall MCQs',
@@ -291,14 +291,34 @@ const D2_MODE_LABEL = {
   quick_flashcard_skim: 'Quick Flashcard Skim',
 };
 
+function d2ActionInfo(ch, eff) {
+  if (eff.done >= MIN_ADAPTIVE_ATTEMPTS && eff.accPct !== null) {
+    if (eff.accPct < 40) return { tag: 'Re-drill Now', note: 'Weakest — re-drill immediately' };
+    if (eff.accPct < 60) return { tag: 'Weak Area', note: 'High priority — review missed spots' };
+    if (eff.accPct < 80) return { tag: 'Revise Soon', note: 'Moderate — revise soon' };
+    return { tag: 'Mastered', note: 'Solid — skip for now; focus on Grade 1–2' };
+  }
+  if (eff.tier === 'p0_urgent') return { tag: 'Study First', note: 'High-yield chapter — study & test soon' };
+  if (eff.tier === 'p1_high') return { tag: 'Priority', note: 'Important — practice next' };
+  if (eff.tier === 'p2_standard') return { tag: 'Revise Soon', note: 'Moderate — revise soon' };
+  return { tag: 'Mastered', note: 'Solid — lower urgency' };
+}
+
+function d2PlainSummary(d2) {
+  const yieldLbl = Number(d2.exam_importance || 0) >= 2.3 ? 'Very high yield' : (Number(d2.exam_importance || 0) >= 1.8 ? 'High yield' : 'Core yield');
+  const diffLbl = Number(d2.conceptual_difficulty || 0) >= 2.1 ? 'Tough' : (Number(d2.conceptual_difficulty || 0) >= 1.6 ? 'Moderate' : 'Straightforward');
+  return `${yieldLbl} · ${diffLbl}`;
+}
+
 function makeD2Badge(ch) {
   const eff = effectiveD2(ch);
   const m = D2_TIER_META[eff.tier] || D2_TIER_META.p2_standard;
+  const act = d2ActionInfo(ch, eff);
   const span = document.createElement('span');
   span.className = 'd2-badge ' + m.cls;
   const accTxt = eff.accPct !== null ? ` · ${Math.round(eff.accPct)}% (${eff.correct}/${eff.done})` : '';
-  span.textContent = `${m.label} · ${eff.rank.toFixed(1)}${accTxt}`;
-  span.title = (ch.d2.reason_summary || '') + (eff.adaptive ? ' [Live Adaptive Tier]' : '');
+  span.textContent = `${m.dot} ${m.label} · ${act.tag}${accTxt}`;
+  span.title = `${act.note} (Internal rank: ${eff.rank.toFixed(1)}, Exam ${Number(ch.d2.exam_importance).toFixed(2)}/3, Diff ${Number(ch.d2.conceptual_difficulty).toFixed(2)}/3)`;
   return span;
 }
 
@@ -375,11 +395,11 @@ function renderD2Panel() {
     });
     bar.appendChild(b);
   };
-  addChip('All Tiers', '');
-  addChip(`P0 Urgent (${counts.p0_urgent || 0})`, 'p0_urgent');
-  addChip(`P1 High (${counts.p1_high || 0})`, 'p1_high');
-  addChip(`P2 Standard (${counts.p2_standard || 0})`, 'p2_standard');
-  addChip(`P3 Maintenance (${counts.p3_maintenance || 0})`, 'p3_maintenance');
+  addChip('All Grades', '');
+  addChip(`🔴 Grade 1 (${counts.p0_urgent || 0})`, 'p0_urgent');
+  addChip(`🟠 Grade 2 (${counts.p1_high || 0})`, 'p1_high');
+  addChip(`🟡 Grade 3 (${counts.p2_standard || 0})`, 'p2_standard');
+  addChip(`🟢 Grade 4 Mastered (${counts.p3_maintenance || 0})`, 'p3_maintenance');
 
   const queue = document.getElementById('d2-queue');
   queue.classList.toggle('hidden', d2QueueCollapsed);
@@ -410,8 +430,9 @@ function renderD2Panel() {
     queue.appendChild(empty);
     return;
   }
-  for (const item of top) {
-    const { sysTitle, ch, eff, st } = item;
+  for (let i = 0; i < top.length; i++) {
+    const { sysTitle, ch, eff, st } = top[i];
+    const act = d2ActionInfo(ch, eff);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'd2-card';
@@ -421,7 +442,7 @@ function renderD2Panel() {
     topRow.className = 'd2-card-top';
     const titleEl = document.createElement('span');
     titleEl.className = 'd2-card-title';
-    titleEl.textContent = ch.title;
+    titleEl.textContent = `#${i + 1} · ${ch.title}`;
     topRow.append(titleEl, makeD2Badge(ch));
 
     const metaRow = document.createElement('div');
@@ -434,7 +455,7 @@ function renderD2Panel() {
 
     const reasonEl = document.createElement('div');
     reasonEl.className = 'd2-card-reason';
-    reasonEl.textContent = ch.d2.reason_summary || '';
+    reasonEl.textContent = `${act.note} · ${d2PlainSummary(ch.d2)}`;
 
     btn.append(topRow, metaRow, reasonEl);
     queue.appendChild(btn);
@@ -602,13 +623,16 @@ function renderAll() {
       body.className = 'chap-body';
 
       if (ch.d2) {
+        const effDetail = effectiveD2(ch);
+        const actDetail = d2ActionInfo(ch, effDetail);
         const d2Box = document.createElement('div');
         d2Box.className = 'd2-detail';
+        d2Box.title = `Internal rank: ${effDetail.rank.toFixed(1)} · Exam ${Number(ch.d2.exam_importance).toFixed(2)}/3 · Diff ${Number(ch.d2.conceptual_difficulty).toFixed(2)}/3 · Urgency ${Math.round(ch.d2.revision_urgency * 100)}%`;
         const reason = document.createElement('span');
-        reason.textContent = ch.d2.reason_summary || '';
+        reason.textContent = actDetail.note;
         const metrics = document.createElement('span');
         metrics.className = 'd2-metrics';
-        metrics.textContent = `Exam ${Number(ch.d2.exam_importance).toFixed(2)}/3 · Diff ${Number(ch.d2.conceptual_difficulty).toFixed(2)}/3 · Urgency ${Math.round(ch.d2.revision_urgency * 100)}% · Gap ${Math.round(ch.d2.knowledge_gap * 100)}%`;
+        metrics.textContent = d2PlainSummary(ch.d2);
         d2Box.append(reason, metrics);
         body.appendChild(d2Box);
       }
