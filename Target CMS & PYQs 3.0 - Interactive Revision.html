@@ -12,6 +12,39 @@ button.action{border:1px solid #555;background:transparent;color:#f4f4f5;border-
 .question-card{padding:8px 0 18px;border-bottom:1px solid #252525}.question-card h3{font-size:1.05rem;line-height:1.55;margin:0 0 12px;color:#f4f4f5}.question-id{color:#a1a1aa;font-size:.8rem;font-weight:500}.option{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;margin:7px 0;background:transparent;border:1px solid #2d2d2d;border-radius:9px;padding:10px 12px;color:#f4f4f5;cursor:pointer;font:inherit}.option:hover{background:#121212;border-color:#555}.option.selected{border-color:#71717a;background:#171717}.option.correct{background:#10331e;border-color:#22c55e}.option.wrong{background:#351719;border-color:#ef4444}.option:disabled{opacity:1;cursor:default}.option .letter{color:#a1a1aa;font-weight:700;min-width:1.2em}.feedback{font-weight:700;margin:12px 0 4px}.feedback.good{color:#4ade80}.feedback.bad{color:#f87171}.explanation{color:#d4d4d8;background:#111;padding:13px;border-radius:9px;margin-top:12px;border:1px solid #252525}.explanation h4{color:#fff;margin:.3em 0 .6em}.explanation p{margin:.55em 0}.explanation img,.question-image{display:block;max-width:100%;max-height:480px;width:auto;height:auto;margin:12px auto;border-radius:8px}.explanation table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}.explanation td,.explanation th{border:1px solid #2e2e2e;padding:6px 8px;text-align:left}.missing-image{font-size:.84rem;color:#fbbf24;background:#211c0a;border:1px solid #514410;border-radius:8px;padding:9px 11px;margin:10px 0}.question-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.review-state{font-size:.82rem;color:#fbbf24}.topic-finish{margin:18px 0 8px;padding:14px;border:1px solid #252525;border-radius:10px;color:#d4d4d8}.empty{color:#a1a1aa;padding:18px 0}.hidden{display:none!important}
 .source-note{font-size:.83rem;color:#a1a1aa;margin-top:22px;border-top:1px solid #292929;padding-top:12px}.system-label{color:#60a5fa;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:560px){header{padding:18px 14px 8px}main{padding:10px 14px 28px}.toolbar select{width:100%}.study-toolbar .progress{width:100%;margin:0 0 4px}.panel{padding:16px}}
+/* SA_UNIFIED_STRIKE_CSS */
+.option-row .strike-btn{width:32px;flex-shrink:0;align-self:stretch;background:transparent;border:0;border-left:1px solid #292929;color:#71717a;font-size:.8rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:0 8px 8px 0;padding:0 4px}
+.option-row .strike-btn:hover{background:#1c1c20;color:#f59e0b}
+.option-row.eliminated .strike-btn{color:#f59e0b}
+.option-row.eliminated{opacity:.45}
+.option-row.eliminated .opt-text,.option-row.eliminated .option-main{text-decoration:line-through}
+/* SA_EXP_FORMAT_CSS_V1 */
+.sa-exp-body{font-size:.98rem;line-height:1.58;margin-top:6px}
+.sa-exp-body p{margin:7px 0;color:#d4d4d8}
+.sa-exp-h{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;margin:14px 0 7px;padding-bottom:4px;border-bottom:1px solid #3f3f46}
+.sa-exp-h:first-child{margin-top:4px}
+.sa-exp-subh{font-size:.96rem;font-weight:700;color:#f4f4f5;margin:12px 0 4px}
+.sa-exp-body ul{margin:4px 0 9px;padding-left:20px;list-style-type:disc}
+.sa-exp-body ul ul{margin:4px 0;padding-left:18px;list-style-type:circle}
+.sa-exp-body li{margin:4px 0;color:#d4d4d8;line-height:1.5}
+.sa-exp-li-group{margin-top:6px}
+.sa-exp-opt{margin:7px 0;padding:8px 11px;border:1px solid #27272a;border-radius:8px;background:#171717;font-size:.93rem;line-height:1.5;color:#d4d4d8}
+.sa-exp-opt strong:first-child{color:#ffffff}
+.sa-exp-pearl{margin:13px 0 9px;padding:10px 13px;border:1px solid rgba(96,165,250,.45);border-radius:8px;background:rgba(59,130,246,.07)}
+.sa-exp-pearl-h{font-size:.94rem;font-weight:700;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid rgba(127,127,127,.25);color:#93c5fd}
+.sa-exp-tbl-wrap{width:100%;overflow-x:auto;margin:8px 0}
+.sa-exp-body table{width:100%;border-collapse:collapse;margin:4px 0;font-size:.9rem}
+.sa-exp-body th,.sa-exp-body td{border:1px solid #3f3f46;padding:6px 8px;text-align:left;vertical-align:top;color:#d4d4d8}
+.sa-exp-ref{margin-top:12px;padding-top:7px;border-top:1px dashed #3f3f46;font-size:.82rem;line-height:1.45;color:#a1a1aa}
+.sa-exp-ref strong{color:#d4d4d8}
+.sa-exp-eimg{margin:10px 0}
+.sa-exp-body img{max-width:100%;height:auto;border-radius:6px;display:block;margin:8px 0}
+body.light .sa-exp-h,body.paper .sa-exp-h{color:#52525b;border-bottom-color:#d4d4d8}
+body.light .sa-exp-subh,body.paper .sa-exp-subh{color:#18181b}
+body.light .sa-exp-body p,body.light .sa-exp-body li,body.paper .sa-exp-body p,body.paper .sa-exp-body li{color:#27272a}
+body.light .sa-exp-opt,body.paper .sa-exp-opt{background:#f8fafc;border-color:#d4d4d8;color:#27272a}
+body.light .sa-exp-pearl,body.paper .sa-exp-pearl{border-color:rgba(37,99,235,.45);background:rgba(59,130,246,.05)}
+body.light .sa-exp-pearl-h,body.paper .sa-exp-pearl-h{color:#1d4ed8}
 </style></head><body>
 <header><h1>Target CMS 2026 & Medicine PYQs 3.0</h1><div id="subtitle">Interactive revision • offline study</div></header>
 <main>
@@ -864,26 +897,258 @@ boot();
  document.head.appendChild(elimStyle);
 
  const qCard=document.getElementById('question-card');
+/* SA_EXP_FORMAT_JS_V1 */
+function saFormatExplanationHtml(rawHtml){
+ if(!rawHtml)return '';
+ var cleaned=String(rawHtml).replace(/^\s*(?:<p[^>]*>\s*)?(?:<strong[^>]*>\s*)?Correct\s+answer:\s*[A-D]\.?[\s\S]*?(?:<\/strong>\s*<\/p>|<\/p>|<\/strong>|<br\s*\/?>|\n)+/i,'').trim();
+ if(!cleaned)return rawHtml;
+ // Remove trailing @neet_pg_bot watermark paragraph only if empty around it
+ cleaned=cleaned.replace(/<p[^>]*>\s*@neet_pg_bot\s*<\/p>/gi,'').trim();
+
+ function stripTags(s){
+  var d=document.createElement('div');d.innerHTML=s||'';
+  return (d.textContent||d.innerText||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function boldLeadLabel(s){
+  var st=s.trim();
+  if(/^<(strong|b)\b/i.test(st))return st;
+  var m=st.match(/^([A-Za-z0-9][^:<]{1,42}:)\s+([\s\S]+)$/);
+  if(!m)return st;
+  var lbl=stripTags(m[1]);
+  if(lbl.split(/\s+/).length<=5&&!/http/i.test(lbl))return '<strong>'+m[1]+'</strong> '+m[2];
+  return st;
+ }
+ function isGroupHeader(s){
+  var pl=stripTags(s);
+  return !!(pl&&pl.endsWith(':')&&pl.length<=55&&pl.split(/\s+/).length<=6);
+ }
+ function isSubheading(plain,nextKind){
+  if(!plain||plain.length>95||/http/i.test(plain))return false;
+  if(plain.endsWith(':'))return true;
+  if(nextKind==='bullet'&&plain.length<=52&&!/[.!?]$/.test(plain))return true;
+  return false;
+ }
+ function isBoldOnlyPara(h){
+  var t=h.replace(/&nbsp;/gi,' ').trim();
+  var m=t.match(/^<(?:strong|b)[^>]*>([\s\S]+?)<\/(?:strong|b)>\s*$/i);
+  if(!m)return false;
+  var pl=stripTags(m[1]);
+  return pl.length>=3&&pl.length<=90;
+ }
+ function splitInlineOptionsAndRef(text){
+  // Break flat prose walls before `References:` / `Other options:` / `Option A-D:` / `X (Option A)` sentences.
+  var s=text.replace(/\s+(?=(?:Other\s+options?\s*:|References?\s*:))/gi,'\n');
+  s=s.replace(/([.!?])\s+(?=(?:Option\s+[A-D]\s*:|Pearl\s+PF\d+\s*:|Statement\s+\d+\s*:))/gi,'$1\n');
+  s=s.replace(/([a-z0-9\)][.!?])\s+(?=(?:[A-Z]\.\s+)?[A-Z][^.!?\n]{1,55}\(Option\s+[A-D]\))/g,'$1\n');
+  // Handle missing period right before a known option lead-in like `...gaze palsy M. Gravis (Option A)`
+  s=s.replace(/([a-z0-9\)])\s+(?=(?:[A-Z]\.\s+)?(?:[A-Z][a-zA-Z.\-']*(?:\s+[A-Za-z.\-']+){0,4})\s*\(Option\s+[A-D]\))/g,'$1\n');
+  s=s.replace(/(^|\n)([A-Z]\.)\n+([A-Z])/g,'$1$2 $3');
+  return s;
+ }
+ function splitLongProse(line){
+  var pl=stripTags(line);
+  if(pl.length<300||/<[a-z]/i.test(line))return [line];
+  var sents=line.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+  if(!sents||sents.length<3)return [line];
+  var chunks=[],buf='';
+  for(var i=0;i<sents.length;i++){
+   var sn=sents[i].trim();
+   if(!sn)continue;
+   if(buf&&(buf+' '+sn).length>260){chunks.push(buf);buf=sn;}
+   else buf=buf?(buf+' '+sn):sn;
+  }
+  if(buf)chunks.push(buf);
+  return chunks.length?chunks:[line];
+ }
+
+ // If already rich HTML with <ul>/<ol>/<details> and no flat `* ` bullets, keep DOM and upgrade headings/options/pearls/refs.
+ if(/<(?:ul|ol|details)\b/i.test(cleaned)&&!/(?:^|<br\s*\/?>|\n)\s*\*\s+/i.test(cleaned)){
+  var holder=document.createElement('div');
+  holder.innerHTML=cleaned;
+  var outHtml='',started=false,otherAdded=false;
+  Array.prototype.slice.call(holder.childNodes).forEach(function(node){
+   if(node.nodeType===3){
+    var tx=(node.textContent||'').trim();
+    if(tx){if(!started){outHtml+='<h4 class="sa-exp-h">Explanation</h4>';started=true;}outHtml+='<p>'+tx+'</p>';}
+    return;
+   }
+   if(node.nodeType!==1)return;
+   var tag=node.tagName.toLowerCase();
+   var inner=node.innerHTML.trim();
+   var pl=stripTags(inner);
+   if(!pl&&!node.querySelector('img,table'))return;
+   if(tag==='table'){
+    if(!started){outHtml+='<h4 class="sa-exp-h">Explanation</h4>';started=true;}
+    outHtml+='<div class="sa-exp-tbl-wrap">'+node.outerHTML+'</div>';
+    return;
+   }
+   if(tag==='p'){
+    if(/^other\s+options?\s*:?$/i.test(pl)){
+     outHtml+='<h4 class="sa-exp-h">Other Options</h4>';started=true;otherAdded=true;return;
+    }
+    if(/^references?\s*:?/i.test(pl)){
+     outHtml+='<div class="sa-exp-ref"><strong>References:</strong> '+inner.replace(/^(?:<strong[^>]*>\s*)?References?\s*:?(?:\s*<\/strong>)?\s*/i,'')+'</div>';
+     return;
+    }
+    var mOptC=inner.match(/^\s*(?:<strong[^>]*>\s*)?(Option\s+[A-D]\s*:?)(?:\s*<\/strong>)?\s*([\s\S]+)$/i);
+    if(mOptC){
+     if(!otherAdded){outHtml+='<h4 class="sa-exp-h">Other Options</h4>';otherAdded=true;started=true;}
+     var lbl=mOptC[1].replace(/:?$/,':');
+     outHtml+='<div class="sa-exp-opt"><strong>'+lbl+'</strong> '+mOptC[2]+'</div>';
+     return;
+    }
+    var mOptI=pl.match(/^([A-Za-z][^()]{0,55}\(Option\s+([A-D])\))\s+/i);
+    if(mOptI){
+     if(!otherAdded){outHtml+='<h4 class="sa-exp-h">Other Options</h4>';otherAdded=true;started=true;}
+     outHtml+='<div class="sa-exp-opt"><strong>Option '+mOptI[2].toUpperCase()+':</strong> '+inner+'</div>';
+     return;
+    }
+    if(/^pearl\s+PF\d+\s*:/i.test(pl)){
+     outHtml+='<div class="sa-exp-pearl-h">'+inner+'</div>';started=true;return;
+    }
+    if(isBoldOnlyPara(inner)){
+     if(!started){outHtml+='<h4 class="sa-exp-h">Explanation</h4>';started=true;}
+     outHtml+='<h5 class="sa-exp-subh">'+pl+'</h5>';return;
+    }
+   }
+   if(!started){outHtml+='<h4 class="sa-exp-h">Explanation</h4>';started=true;}
+   outHtml+=node.outerHTML;
+  });
+  return outHtml?'<div class="sa-exp-body">'+outHtml+'</div>':cleaned;
+ }
+
+ // Flat PDF/Marrow/Playbold HTML path: tokenize atomic blocks vs lines.
+ var atomicRe=/(<table\b[\s\S]*?<\/table>|<details\b[\s\S]*?<\/details>|<p[^>]*>\s*<img\b[^>]*>\s*<\/p>|<img\b[^>]*>)/gi;
+ var rawTokens=[],pos=0,m;
+ while((m=atomicRe.exec(cleaned))!==null){
+  if(m.index>pos){
+   var chunk=cleaned.slice(pos,m.index).replace(/\u00a0/g,' ');
+   // Replace single PDF soft-wraps inside a paragraph with spaces while preserving double <br> or bullet/header breaks.
+   chunk=chunk.replace(/(?:<br\s*\/?>\s*){2,}/gi,'\n\n');
+   chunk=chunk.replace(/<br\s*\/?>\s*(?=(?:[*•]\s+|Other\s+options?\s*:|Option\s+[A-D]\s*:|Pearl\s+PF\d+\s*:|Statement\s+\d+\s*:|References?\s*:|[A-Z][^.!?]{0,40}:\s*$))/gi,'\n');
+   chunk=chunk.replace(/<br\s*\/?>/gi,' ');
+   chunk.split(/\n+/).forEach(function(ln){
+    splitInlineOptionsAndRef(ln).split(/\n+/).forEach(function(sub){
+     var s=sub.replace(/<[^>]+>/g,'').trim().length?sub.trim():'';
+     if(s)rawTokens.push({k:'text',v:s});
+    });
+   });
+  }
+  var blk=m[0].trim(),bl=blk.toLowerCase();
+  rawTokens.push({k:bl.startsWith('<table')?'table':(bl.startsWith('<details')?'details':'image'),v:blk});
+  pos=atomicRe.lastIndex;
+ }
+ if(pos<cleaned.length){
+  var tail=cleaned.slice(pos).replace(/\u00a0/g,' ');
+  tail=tail.replace(/(?:<br\s*\/?>\s*){2,}/gi,'\n\n');
+  tail=tail.replace(/<br\s*\/?>\s*(?=(?:[*•]\s+|Other\s+options?\s*:|Option\s+[A-D]\s*:|Pearl\s+PF\d+\s*:|Statement\s+\d+\s*:|References?\s*:|[A-Z][^.!?]{0,40}:\s*$))/gi,'\n');
+  tail=tail.replace(/<br\s*\/?>/gi,' ');
+  tail.split(/\n+/).forEach(function(ln){
+   splitInlineOptionsAndRef(ln).split(/\n+/).forEach(function(sub){
+    var s=sub.replace(/<[^>]+>/g,'').trim().length?sub.trim():'';
+    if(s)rawTokens.push({k:'text',v:s});
+   });
+  });
+ }
+ if(!rawTokens.length)return cleaned;
+
+ var tokens=[];
+ rawTokens.forEach(function(tk){
+  if(tk.k!=='text'){tokens.push(tk);return;}
+  var v=tk.v.replace(/^<\/?div[^>]*>\s*/gi,'').replace(/\s*<\/div>$/gi,'').trim();
+  if(!v)return;
+  var pl=stripTags(v);
+  if(!pl)return;
+  if(/^references?\s*:?$/i.test(pl)){tokens.push({k:'ref_h',v:v});return;}
+  if(/^references?\s*:/i.test(pl)){tokens.push({k:'ref_line',v:v});return;}
+  if(/^other\s+options?\s*:?$/i.test(pl)){tokens.push({k:'other_h',v:v});return;}
+  if(/^(?:<strong[^>]*>\s*)?Pearl\s+PF\d+\s*:?/i.test(v)||/^(?:<strong[^>]*>\s*)?(?:High[\s\-]Yield\s+)?Pearl\s*:/i.test(v)){
+   tokens.push({k:'pearl_h',v:v});return;
+  }
+  if(/^(?:<strong[^>]*>\s*)?Option\s+[A-D]\s*:?/i.test(v)){tokens.push({k:'opt_colon',v:v});return;}
+  if(/^[A-Za-z][^()]{0,55}\(Option\s+[A-D]\)/i.test(pl)){tokens.push({k:'opt_inline',v:v});return;}
+  if(/^[*•]\s+/.test(pl)){tokens.push({k:'bullet',v:v});return;}
+  splitLongProse(v).forEach(function(p){tokens.push({k:'para',v:p});});
+ });
+
+ var out=[],inUl=false,inSubUl=false,inLiGroup=false,inPearl=false,inRef=false,started=false,otherAdded=false;
+ function closeSubUl(){if(inSubUl){out.push('</ul>');inSubUl=false;}if(inLiGroup){out.push('</li>');inLiGroup=false;}}
+ function closeUl(){closeSubUl();if(inUl){out.push('</ul>');inUl=false;}}
+ function closePearl(){closeUl();if(inPearl){out.push('</div>');inPearl=false;}}
+ function closeRef(){if(inRef){out.push('</div>');inRef=false;}}
+ function ensureExpl(){if(!started){out.push('<h4 class="sa-exp-h">Explanation</h4>');started=true;}}
+
+ for(var i=0;i<tokens.length;i++){
+  var tk=tokens[i],nx=tokens[i+1]?tokens[i+1].k:'';
+  if(tk.k==='ref_h'){closePearl();closeRef();out.push('<div class="sa-exp-ref"><strong>References:</strong> ');inRef=true;continue;}
+  if(tk.k==='ref_line'){
+   closePearl();closeRef();
+   out.push('<div class="sa-exp-ref"><strong>References:</strong> '+tk.v.replace(/^(?:<strong[^>]*>\s*)?References?\s*:?(?:\s*<\/strong>)?\s*/i,'')+'</div>');
+   continue;
+  }
+  if(inRef&&tk.k==='para'){out.push(tk.v+' ');continue;}
+  if(tk.k==='other_h'){closePearl();closeRef();otherAdded=true;started=true;out.push('<h4 class="sa-exp-h">Other Options</h4>');continue;}
+  if(tk.k==='pearl_h'){
+   closePearl();closeRef();started=true;
+   var pt=tk.v.replace(/\s*<\/strong>\s*$/i,'').trim();
+   out.push('<div class="sa-exp-pearl"><div class="sa-exp-pearl-h">'+pt+'</div>');inPearl=true;continue;
+  }
+  if(tk.k==='opt_colon'){
+   closeUl();closeRef();if(!otherAdded&&!inPearl){out.push('<h4 class="sa-exp-h">Other Options</h4>');otherAdded=true;started=true;}
+   var mc=tk.v.match(/^\s*(?:<strong[^>]*>\s*)?(Option\s+[A-D]\s*:?)(?:\s*<\/strong>)?\s*([\s\S]*)$/i);
+   if(mc)out.push('<div class="sa-exp-opt"><strong>'+mc[1].replace(/:?$/,':')+'</strong> '+mc[2]+'</div>');
+   else out.push('<div class="sa-exp-opt">'+tk.v+'</div>');
+   continue;
+  }
+  if(tk.k==='opt_inline'){
+   closeUl();closeRef();if(!otherAdded&&!inPearl){out.push('<h4 class="sa-exp-h">Other Options</h4>');otherAdded=true;started=true;}
+   var mi=stripTags(tk.v).match(/\(Option\s+([A-D])\)/i);
+   var oLbl=mi?('Option '+mi[1].toUpperCase()+': '):'';
+   out.push('<div class="sa-exp-opt">'+(oLbl?'<strong>'+oLbl+'</strong>':'')+tk.v+'</div>');
+   continue;
+  }
+  if(tk.k==='bullet'){
+   closeRef();if(!inPearl)ensureExpl();
+   var item=tk.v.replace(/^[*•]\s+/,'').trim();
+   if(!inUl){out.push('<ul>');inUl=true;}
+   if(isGroupHeader(item)&&nx==='bullet'){
+    closeSubUl();
+    out.push('<li class="sa-exp-li-group"><strong>'+item+'</strong><ul>');
+    inLiGroup=true;inSubUl=true;continue;
+   }
+   var ipl=stripTags(item);
+   if(inSubUl&&ipl.indexOf(':')>=0&&ipl.length>25&&nx!=='bullet')closeSubUl();
+   out.push('<li>'+boldLeadLabel(item)+'</li>');
+   continue;
+  }
+  if(tk.k==='table'){closeUl();closeRef();if(!inPearl)ensureExpl();out.push('<div class="sa-exp-tbl-wrap">'+tk.v+'</div>');continue;}
+  if(tk.k==='details'){closeUl();closeRef();if(!inPearl)ensureExpl();out.push(tk.v);continue;}
+  if(tk.k==='image'){closeUl();closeRef();if(!inPearl)ensureExpl();out.push('<div class="sa-exp-eimg">'+tk.v+'</div>');continue;}
+  closeUl();closeRef();if(!inPearl)ensureExpl();
+  var plain=stripTags(tk.v);
+  if(isSubheading(plain,nx))out.push('<h5 class="sa-exp-subh">'+tk.v.replace(/\s+:/,':')+'</h5>');
+  else out.push('<p>'+tk.v+'</p>');
+ }
+ closePearl();closeRef();
+ return '<div class="sa-exp-body">'+out.join('')+'</div>';
+}
  function enhanceExplanation(q,s){
   const expBox=qCard.querySelector('.explanation');
   if(!expBox||expBox.dataset.elimBound)return;
   expBox.dataset.elimBound='1';
   if(!Array.isArray(s.elimExp))s.elimExp=[];
 
-  // If explanation uses a flat <div> with <br> (PDF-extracted banks), split at double <br> or Option/Statement/References boundaries
+  // Format explanation into structured headings, subheadings, nested bullets, Option cards, Pearl boxes & References.
   const bodyDiv=expBox.children[1];
-  if(bodyDiv&&!bodyDiv.querySelector('p,li,tr')){
-   const innerDiv=bodyDiv.querySelector('div')||bodyDiv;
-   const rawHtml=innerDiv.innerHTML;
-   const parts=rawHtml.split(/(?:<br\s*\/?>\s*){2,}|(?=(?:<br\s*\/?>\s*)?(?:Other\s+options\s*:|Option\s+[A-D]\s*:|Statement\s+\d+\s*:|References\s*:))/i)
-    .map(p=>p.replace(/^(?:<br\s*\/?>\s*)+|(?:<br\s*\/?>\s*)+$/gi,''))
-    .filter(p=>p.replace(/<[^>]+>/g,'').trim().length>0);
-   if(parts.length>1){
-    innerDiv.innerHTML=parts.map(p=>`<div class="exp-block" style="margin:.45em 0">${p}</div>`).join('');
+  if(bodyDiv&&typeof saFormatExplanationHtml==='function'){
+   const target=bodyDiv.children.length===1&&bodyDiv.children[0].tagName==='DIV'?bodyDiv.children[0]:bodyDiv;
+   if(!target.dataset.saFormatted){
+    target.dataset.saFormatted='1';
+    target.innerHTML=saFormatExplanationHtml(target.innerHTML);
    }
   }
 
-  let items=Array.from(expBox.querySelectorAll('.exp-block, p, li, tr'));
+  let items=Array.from(expBox.querySelectorAll('.sa-exp-opt, .sa-exp-pearl, .exp-block, p, li, tr'));
   if(!items.length&&bodyDiv){
    items=[bodyDiv];
   }
@@ -973,6 +1238,8 @@ boot();
    if(locked&&s.selected===idx&&idx!==q.answerIndex)row.classList.add('wrong');
    if(isElim&&!locked)row.classList.add('eliminated');
    row.dataset.choiceIndex=String(idx);
+   row.addEventListener('mouseenter',()=>{window.__saHoverElimIdx=idx;});
+   row.addEventListener('mouseleave',()=>{if(window.__saHoverElimIdx===idx)window.__saHoverElimIdx=null;});
    row.addEventListener('contextmenu',e=>{e.preventDefault();toggleElim(idx);});
    row.addEventListener('keydown',e=>{if(!locked&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();toggleElim(idx);}});
 
@@ -996,6 +1263,13 @@ boot();
 
    btn.parentNode.insertBefore(row,btn);
    row.appendChild(btn);
+   if(!locked){
+    const sb=document.createElement('button');
+    sb.type='button';sb.className='strike-btn';sb.textContent='S';
+    sb.title='Eliminate option (S or right-click)';sb.setAttribute('aria-label','Eliminate option');
+    sb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleElim(idx);});
+    row.appendChild(sb);
+   }
   });
  }
  if(qCard){
@@ -1021,7 +1295,7 @@ boot();
 
  // Spacebar advances to the next question; R resets the current question (capture phase prevents scrolling or re-clicking focused buttons)
  const hintEl=document.querySelector('#quiz-tools .hint');
- if(hintEl&&hintEl.textContent.includes('←/→ move'))hintEl.textContent=hintEl.textContent.replace('←/→ move','←/→/Space move')+' · R reset';
+ if(hintEl)hintEl.textContent='Press A–D to answer, right-click or click S to eliminate, Space/→ next, ← prev, F to flag · R reset';
  document.addEventListener('keydown',e=>{
   if(typeof active==='undefined'||!active||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   const tag=document.activeElement?document.activeElement.tagName:'';
@@ -1031,6 +1305,12 @@ boot();
    e.stopPropagation();
    const nextBtn=document.getElementById('next-top');
    if(nextBtn&&!nextBtn.disabled)nextBtn.click();
+  }else if(e.key.toLowerCase()==='s'){
+   const hi=window.__saHoverElimIdx;
+   if(typeof hi==='number'){
+    const r=document.querySelector('.option-row[data-choice-index="'+hi+'"] .strike-btn');
+    if(r){e.preventDefault();e.stopPropagation();r.click();}
+   }
   }else if(e.key.toLowerCase()==='r'){
    const resetQBtn=document.getElementById('reset-question-top');
    if(resetQBtn&&!resetQBtn.disabled){e.preventDefault();e.stopPropagation();resetQBtn.click();}
